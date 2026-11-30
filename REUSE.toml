@@ -12,6 +12,7 @@ path = [
   ".claude/settings.json",
   "README.md",
   "CONTRIBUTING.md",
+  "PRIVACY.md",
   "legacy/utm/README.md",
   "spike/README.md",
   "app/GodseonDongle.entitlements",

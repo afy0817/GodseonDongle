@@ -10,6 +10,7 @@
 "%@번 (동글 재설정 %@번)" = "%@ (dongle resets: %@)";
 "%@분" = "%@ min";
 "%@시간 %@분" = "%@ h %@ min";
+"%@에 GitHub 릴리스에서 확인했어요" = "Checked GitHub releases at %@";
 "%@에 연결됨" = "Connected to %@";
 "%@에 연결하는 중…" = "Connecting to %@…";
 "%@에 연결하지 못했어요" = "Couldn’t connect to %@";
@@ -20,6 +21,7 @@
 "5 GHz · 채널 %@" = "5 GHz · channel %@";
 "6 GHz · 채널 %@" = "6 GHz · channel %@";
 "DNS는 IPv4 주소 3개까지, 쉼표로 나눠 적어 주세요." = "DNS takes up to 3 IPv4 addresses, separated by commas.";
+"GodseonDongle %@ · 최신 버전이에요" = "GodseonDongle %@ · up to date";
 "GodseonDongle 열기" = "Open GodseonDongle";
 "GodseonDongle 정보" = "About GodseonDongle";
 "GodseonDongle 진단 정보 %@\n" = "GodseonDongle diagnostics %@\n";
@@ -69,6 +71,8 @@
 "가져오지 못함" = "couldn’t capture";
 "같은 IP를 쓰는 다른 기기가 있어요." = "Another device is using the same IP address.";
 "거르기" = "Filter";
+"건너뛰기 취소" = "Don’t Skip";
+"건너뛴 버전이라 알림을 띄우지 않아요" = "you skipped this version, so there’s no notice";
 "걸러낸 프레임" = "Filtered frames";
 "게이트웨이" = "Gateway";
 "게이트웨이 %@" = "gateway %@";
@@ -127,6 +131,7 @@
 "로그인 항목을 바꾸지 못했어요: %@" = "Couldn’t change the login item: %@";
 "로그인할 때 열기" = "Open at login";
 "리눅스 %@" = "Linux %@";
+"릴리스 노트" = "Release Notes";
 "맥 경로" = "Mac Routes";
 "맥 경로 %@개" = "Mac routes: %@";
 "맥 경로 %@개 · 충돌 %@개" = "Mac routes: %@ · conflicts: %@";
@@ -142,9 +147,13 @@
 "목록에 없는 동글" = "Unlisted dongle";
 "목록에서 지우기" = "Remove from List";
 "바로 바뀌어요. 앱 메뉴처럼 macOS가 그리는 메뉴는 앱을 다시 열면 바뀌어요." = "Applies right away. Menus that macOS draws itself, like the app menu, follow once the app is reopened.";
+"받기" = "Download";
 "받기 %.1f · 보내기 %.1f Mbit/s" = "Down %.1f · up %.1f Mbit/s";
+"받기는 앱 zip을 기본 브라우저로 받아요. 먼저 이 앱을 종료하고(동글과 폰을 macOS에 돌려줘요) zip을 풀어 GodseonDongle.app을 /Applications로 옮겨요. ad-hoc 서명에 공증이 없어서 처음 열 때 macOS가 막으면 시스템 설정 > 개인정보 보호 및 보안에서 ‘그래도 열기’를 눌러요. 도우미가 바뀐 버전이면 설정에 ‘도우미 업데이트’가 보여요(관리자 암호). 저장된 Wi-Fi에 붙을 때 키체인 허용을 한 번 더 물을 수 있어요." = "Download gets the app zip in your default browser. Quit this app first (it hands the dongle and the phone back to macOS), unzip the file and move GodseonDongle.app to /Applications. The app is ad-hoc signed and not notarized, so if macOS blocks it the first time, click “Open Anyway” in System Settings > Privacy & Security. If the new version changes the helper, Settings shows “Update Helper” (administrator password). macOS may ask once more before the app can use a saved Wi-Fi password from the keychain.";
+"받기는 앱 zip을 기본 브라우저로 받아요. 앱을 바꾸는 법은 설정의 ‘앱 업데이트’에 있어요." = "Download gets the app zip in your default browser. Settings > App Updates tells you how to replace the app.";
 "받는 중" = "getting one…";
 "버전" = "Version";
+"버전이 없는 빌드라 새 버전을 확인하지 않아요." = "This build has no version number, so it doesn’t check for a new one.";
 "보낼 대역이 없어요." = "No subnets to route.";
 "보안" = "Secured";
 "보이지 않음" = "Not in range";
@@ -166,10 +175,15 @@
 "사용 중 · 맥 인터넷으로 바꾸는 중" = "in use · moving the Mac’s internet";
 "삭제" = "Delete";
 "상태" = "Status";
+"새 버전 %@" = "New version %@";
+"새 버전 %@ 받기…" = "Download New Version %@…";
+"새 버전 GodseonDongle %@" = "GodseonDongle %@ is available";
+"새 버전을 확인하는 중…" = "Checking for a new version…";
 "새로 고침을 눌러 찾아보세요." = "Click refresh to search.";
 "서브넷" = "Subnet mask";
 "서브넷은 255.255.255.0 또는 /24 형식으로 적어 주세요." = "Enter the subnet mask as 255.255.255.0 or /24.";
 "설정" = "Settings";
+"설정 · 새 버전이 있어요" = "Settings · a new version is available";
 "설치 위치: %@" = "Installs to %@";
 "설치되지 않음" = "Not installed";
 "설치된 도우미가 폰을 다루지 못하는 예전 버전이에요." = "The installed helper is an older version that can’t handle phones.";
@@ -193,6 +207,8 @@
 "앱" = "App";
 "앱 안에 VM 이미지가 없어요. 앱을 다시 빌드해 주세요." = "The VM image is missing from the app. Rebuild the app.";
 "앱 안에 도우미 파일이 없어요. 앱을 다시 빌드해 주세요." = "The helper files are missing from the app. Rebuild the app.";
+"앱 업데이트" = "App Updates";
+"앱을 켤 때 GitHub에 최신 릴리스 정보를 한 번 물어요. 앱 버전이나 사용 정보는 보내지 않아요." = "At launch the app asks GitHub once for the latest release. It doesn’t send its version or anything about how you use it.";
 "언어" = "Language";
 "업데이트 필요" = "Update needed";
 "없으면 비워 두세요" = "Leave empty if none";
@@ -214,6 +230,7 @@
 "이 네트워크 안의 다른 라우터 뒤에 있는 대역이에요. 직접 입력일 때 써요." = "Subnets behind another router on this network. Used with manual addressing.";
 "이 네트워크가 보이지 않아요." = "This network isn’t in range.";
 "이 동글로 Wi-Fi에 붙기" = "Join Wi-Fi with this dongle";
+"이 버전 건너뛰기" = "Skip This Version";
 "이 장치는 목록에서 빠졌어요." = "This device is no longer in the list.";
 "인증에 실패했어요." = "Authentication failed.";
 "자동(DHCP)으로 받아요. 적어 둔 값은 지우지 않고 남겨 둬요." = "Gets an address automatically (DHCP). The values below are kept.";
@@ -236,7 +253,10 @@
 "준비됨" = "ready";
 "준비하는 중" = "getting ready";
 "지금 보이지 않음" = "Not in range now";
+"지금 쓰는 버전 %@" = "You have %@";
+"지금 쓰는 버전 %@ · %@ 공개" = "You have %@ · released %@";
 "지금 연결" = "Current Connection";
+"지금 확인" = "Check Now";
 "직접 입력" = "Manual";
 "진단 정보를 받지 못했어요: %@" = "Couldn’t get diagnostics: %@";
 "찾는 중…" = "Searching…";
@@ -250,6 +270,8 @@
 "취소했어요." = "Canceled.";
 "켜면 동글과 폰을 가져와 VM을 시작해요." = "Turn it on to capture the dongle and the phone and start the VM.";
 "켜면 맥의 기본 경로와 DNS가 이 폰으로 가요. 내장 Wi-Fi는 연결된 채로 남아 그 대역에는 그대로 닿고, 동글 쪽 대역도 그대로 동글로 가요. 끄면 폰은 VM에만 붙어요." = "When on, the Mac’s default route and DNS go through this phone. The built-in Wi-Fi stays connected and still reaches its own subnet, and the dongle’s subnets still go to the dongle. When off, the phone is attached to the VM only.";
+"켤 때 새 버전 확인" = "Check for a new version at launch";
+"켤 때 확인이 꺼져 있어요. ‘지금 확인’을 누르면 확인해요." = "Checking at launch is off. Click “Check Now” to check.";
 "큰 업로드 안정화" = "Steadier large uploads";
 "폰" = "Phone";
 "폰 · VM에 붙음" = "Phone · attached to the VM";
@@ -267,3 +289,4 @@
 "폰을 꽂아 주세요" = "Plug in the phone";
 "폰을 쓰지 못했어요" = "Couldn’t use the phone";
 "현재 상태" = "Overview";
+"확인하지 못했어요 (%@). 인터넷 연결을 확인하고 다시 해 보세요." = "Couldn’t check (%@). Check your internet connection and try again.";

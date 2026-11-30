@@ -16,6 +16,12 @@ let package = Package(
                 .linkedFramework("Virtualization"),
                 .linkedFramework("ServiceManagement"),
             ]
-        )
+        ),
+        // swift test --package-path app
+        .testTarget(
+            name: "GodseonDongleTests",
+            dependencies: ["GodseonDongle"],
+            path: "Tests/GodseonDongleTests"
+        ),
     ]
 )

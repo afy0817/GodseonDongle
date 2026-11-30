@@ -7,7 +7,9 @@ Linux VM (Virtualization.framework) that the app runs; Linux drives the dongle w
 driver, and the Mac routes that network's subnets through the VM. The same way it can use an
 Android phone's USB tethering (RNDIS, which macOS has no driver for) as the Mac's internet, next
 to the dongle. No UTM, no kernel extension, no Apple developer account. The app speaks Korean and
-English (Settings > Language); the rest of this README is in Korean.
+English (Settings > Language); the rest of this README is in Korean. The only request the app makes
+to the internet is one check for a new version on GitHub at launch, which can be turned off; see
+[PRIVACY.md](PRIVACY.md) (Korean and English).
 
 맥 내장 Wi-Fi는 그대로 쓰면서 USB Wi-Fi 동글로 다른 Wi-Fi(장비망 등)에 동시에 붙게 해 주는 macOS 앱이에요. 안드로이드 폰의 USB 테더링(RNDIS)도 동글과 함께 맥의 인터넷으로 쓸 수 있어요. UTM, ThruRNDIS, WireGuard 같은 다른 앱 없이 혼자 돌아가요.
 
@@ -20,7 +22,7 @@ English (Settings > Language); the rest of this README is in Korean.
 - 폰 테더링을 쓰려면 USB 테더링에 RNDIS를 쓰는 안드로이드 폰(갤럭시 등)
 
 1. [최신 릴리스](https://github.com/afy0817/GodseonDongle/releases/latest)에서 `GodseonDongle-<버전>.zip`을 받아 풀고, `GodseonDongle.app`을 `/Applications`로 옮겨요.
-2. ad-hoc 서명이라 처음 열 때 macOS가 막아요. Finder에서 오른쪽 클릭 → **열기**를 누르거나 아래 명령을 실행해요.
+2. ad-hoc 서명에 공증이 없어서 처음 열 때 macOS가 막아요. 시스템 설정 > 개인정보 보호 및 보안에서 **그래도 열기**를 누르거나(macOS 14는 Finder에서 오른쪽 클릭 → **열기**도 돼요) 아래 명령을 실행해요.
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/GodseonDongle.app
@@ -40,11 +42,24 @@ English (Settings > Language); the rest of this README is in Korean.
 - **폰 테더링:** 폰을 꽂으면 **장치** 목록에 보여요. 폰을 골라 **USB 테더링을 켜면 VM에 넘기기**를 켜고, 폰에서 USB 테더링을 켜요(갤럭시: 설정 > 연결 > 모바일 핫스팟 및 테더링). **맥 인터넷을 이 폰으로**는 처음부터 켜져 있어요. 예전 앱으로 도우미를 설치했다면 설정의 **도우미 업데이트**를 먼저 눌러요.
 - 비밀번호 칸의 눈 버튼을 누르면 친 글자가 보이고 입력기도 바꿀 수 있어요. 저장된 비밀번호는 Touch ID나 맥 암호로 확인한 뒤 볼 수 있어요.
 - 설정의 **언어**에서 시스템 설정 따름, 한국어, English를 고를 수 있어요. 바로 바뀌어요.
-- 앱을 업데이트한 뒤 설정에 **도우미 업데이트**가 보이면 눌러요(관리자 암호).
+- **앱 업데이트:** 앱을 켤 때 GitHub에서 새 버전을 확인해요. 새 버전이 있으면 창 아래에 알림이 뜨고, 툴바의 설정 버튼에 점이, 상단바 메뉴에 **새 버전 받기…**가 생겨요.
+  - **받기**를 누르면 브라우저로 앱 zip을 받아요. 앱을 종료한 뒤 zip을 풀어 `/Applications`의 앱을 바꾸고, 처음 열 때는 위 설치의 2번처럼 열어요.
+  - 바꾼 뒤 설정에 **도우미 업데이트**가 보이면 눌러요(관리자 암호).
+  - 설정의 **앱 업데이트**에서 지금 확인, 이 버전 건너뛰기, 켤 때 확인 끄기를 할 수 있어요.
 
 ## 지우기
 
 설정의 **도우미 제거**를 누르거나 `sudo sh helper/uninstall.sh`를 실행한 뒤 앱을 지워요. 저장한 Wi-Fi 비밀번호는 키체인에 "GodseonDongle: 네트워크 이름" 항목으로 남아 있어요.
+
+## 개인정보
+
+앱은 사용 통계나 오류 보고를 보내지 않고, Wi-Fi·장치·사용 정보를 개발자나 다른 서버로 보내지 않아요.
+
+- 앱이 인터넷에 직접 보내는 요청은 켤 때 GitHub에 새 버전을 한 번 묻는 것(설정의 **지금 확인**을 누를 때도) 하나예요. 설정의 **켤 때 새 버전 확인**으로 끌 수 있어요.
+- 그 요청에는 앱 버전이나 사용 정보를 넣지 않고, IP 주소처럼 웹 요청에 늘 따라가는 정보만 GitHub이 받아요.
+- 그 밖의 통신은 맥과 앱이 띄운 VM 사이, 그리고 사용자가 고른 동글·폰 쪽 네트워크로만 오가요.
+
+자세한 건 [PRIVACY.md](PRIVACY.md)(한·영)에 있어요.
 
 ## 구조
 
@@ -100,6 +115,12 @@ macOS 14 이상과 Xcode(SwiftUI 매크로 때문)가 필요해요. VM 이미지
 
 결과물은 `dist/GodseonDongle.app`(약 59MB)이고, `--install`을 붙이면 `/Applications`에 복사해요.
 
+단위 테스트(지금은 업데이트 확인의 버전 비교, GitHub 응답 해석, 받을 파일, 알림 조건, 설정 문구, 설정 저장)는 이렇게 돌려요.
+
+```bash
+swift test --package-path app
+```
+
 앱 버전은 HEAD가 이어받은 가장 가까운 `v` 태그에서 와요(`GODSEON_VERSION`으로 바꿀 수 있어요). 커밋도 함께 들어가고, 커밋하지 않은 변경이 있으면 `-dirty`가 붙어요. 앱에서는 **설정 → 정보**와 앱 메뉴의 **GodseonDongle 정보**에서 버전, 커밋, VM 이미지 버전을 볼 수 있어요.
 
 VM 이미지를 직접 만들어 넣으려면 GodseonDongle-VM에서 `./build.sh`를 돌린 뒤 그 폴더를 가리켜요.
@@ -110,7 +131,7 @@ VM_ASSETS_DIR=../GodseonDongle-VM/dist/vm_assets ./app/build_app.sh
 
 ### 릴리스
 
-GitHub Actions([.github/workflows/build.yml](.github/workflows/build.yml))는 `v`로 시작하는 태그를 올릴 때만 돌아요. main에 push하거나 풀 리퀘스트를 열 때는 돌지 않아요. 태그를 올리면 맥 러너에서 앱을 빌드하고, 그 태그의 Release에 앱 zip과 앱에 든 VM 이미지의 대응 소스 `vm_assets-sources.tar.gz`를 올려요(`./app/build_app.sh --release`가 받아 와요). 같은 태그를 다시 올리거나 옮기면 이미 있는 Release는 그대로 두고, 올리는 단계만 건너뛰어요.
+GitHub Actions([.github/workflows/build.yml](.github/workflows/build.yml))는 `v`로 시작하는 태그를 올릴 때만 돌아요. main에 push하거나 풀 리퀘스트를 열 때는 돌지 않아요. 태그를 올리면 맥 러너에서 영어 문자열과 단위 테스트를 확인하고 앱을 빌드한 뒤, 그 태그의 Release에 앱 zip과 앱에 든 VM 이미지의 대응 소스 `vm_assets-sources.tar.gz`를 올려요(`./app/build_app.sh --release`가 받아 와요). 같은 태그를 다시 올리거나 옮기면 이미 있는 Release는 그대로 두고, 올리는 단계만 건너뛰어요.
 
 ```bash
 git tag -a v0.3.0 -m "GodseonDongle 0.3.0"
@@ -123,6 +144,7 @@ git push origin v0.3.0
 |---|---|
 | `app/` | 맥 앱 (SwiftUI, Virtualization). `build_app.sh`로 번들을 만들어요. 아이콘은 `app/icon/make_icon.swift`로 그려요 |
 | `app/Resources/*.lproj` | 영어 문자열. 코드의 한국어 문자열이 키예요. `python3 app/tools/check_strings.py`로 빠진 번역을 찾아요 |
+| `app/Tests/` | 단위 테스트 (`swift test --package-path app`) |
 | `helper/` | root 도우미 `godseon-dongled` (USB/IP 서버 + 맥 경로 + 폰 인터넷 + Trigger 프레임 거르기 + TSO 끄기), 설치·제거 스크립트 |
 | `vm-assets.env` | 번들할 [GodseonDongle-VM](https://github.com/afy0817/GodseonDongle-VM) 릴리스(버전 · 주소 · sha256). VM 이미지 빌더는 그 저장소로 옮겼어요(GodseonDongle은 godseon 모드로 띄워요) |
 | `spike/` | USB/IP 실험 코드와 시험 결과 |

@@ -21,3 +21,4 @@
 
 - VM 이미지(리눅스 커널, 드라이버 목록, 게스트 스크립트)는 [GodseonDongle-VM](https://github.com/afy0817/GodseonDongle-VM)에서 고쳐요. 이 저장소에서는 [vm-assets.env](vm-assets.env)로 어느 릴리스를 쓸지만 정해요.
 - 앱 문자열을 바꾸면 `python3 app/tools/check_strings.py`로 빠진 영어 번역을 확인해요.
+- 앱 코드를 바꾸면 `swift test --package-path app`으로 단위 테스트를 돌려요. `v` 태그 빌드도 이 둘이 통과해야 릴리스를 올려요.

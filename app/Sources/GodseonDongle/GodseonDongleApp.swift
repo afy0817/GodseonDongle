@@ -10,7 +10,7 @@ struct GodseonDongleApp: App {
 
     var body: some Scene {
         Window("GodseonDongle", id: "main") {
-            MainView(model: delegate.model)
+            MainView(model: delegate.model, updater: delegate.updater)
         }
         .defaultSize(width: 900, height: 640)
         .windowResizability(.contentMinSize)
@@ -23,7 +23,7 @@ struct GodseonDongleApp: App {
 
         // The menu bar keeps only an icon; everything else lives in the window.
         MenuBarExtra {
-            MenuBarMenu(model: delegate.model)
+            MenuBarMenu(model: delegate.model, updater: delegate.updater)
         } label: {
             MenuBarIcon(model: delegate.model)
         }
@@ -34,6 +34,7 @@ struct GodseonDongleApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
+    let updater = Updater()
     private var quitReady = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -44,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSApp.setActivationPolicy(.accessory)
             }
         }
+        updater.checkAtLaunch()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -117,6 +119,7 @@ struct MenuBarIcon: View {
 
 struct MenuBarMenu: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var updater: Updater
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -125,13 +128,23 @@ struct MenuBarMenu: View {
             Text(TetherText(model: model).title)
         }
         Divider()
-        Button(t("GodseonDongle 열기")) {
-            NSApp.setActivationPolicy(.regular)
-            openWindow(id: "main")
-            NSApp.activate()
+        // The window may be closed, so a new version shows here too; Settings says how to replace the app.
+        if let release = updater.pending {
+            Button(t("새 버전 \(release.version) 받기…")) {
+                updater.settingsRequested = true
+                openMainWindow()
+            }
+            Divider()
         }
+        Button(t("GodseonDongle 열기")) { openMainWindow() }
         Divider()
         Button(t("종료")) { NSApp.terminate(nil) }
             .keyboardShortcut("q")
+    }
+
+    private func openMainWindow() {
+        NSApp.setActivationPolicy(.regular)
+        openWindow(id: "main")
+        NSApp.activate()
     }
 }

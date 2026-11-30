@@ -15,6 +15,7 @@ enum NetworkSelection: Hashable {
 
 struct MainView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var updater: Updater
     @State private var selection: NetworkSelection? = .overview
     @State private var showingSettings = false
 
@@ -44,14 +45,26 @@ struct MainView: View {
                 }
             }
             MessageBanner(model: model)
+            UpdateBanner(updater: updater)
             Divider()
             FooterBar(model: model)
         }
         .frame(minWidth: 840, minHeight: 560)
-        .toolbar { WindowToolbar(model: model, showingSettings: $showingSettings) }
-        .onAppear { model.windowVisible = true }
+        .toolbar { WindowToolbar(model: model, updater: updater, showingSettings: $showingSettings) }
+        .onAppear {
+            model.windowVisible = true
+            openRequestedSettings()
+        }
         .onDisappear { model.windowVisible = false }
-        .sheet(isPresented: $showingSettings) { SettingsView(model: model) }
+        .onChange(of: updater.settingsRequested) { openRequestedSettings() }
+        .sheet(isPresented: $showingSettings) { SettingsView(model: model, updater: updater) }
+    }
+
+    /// The menu bar's 새 버전 받기… item: it opens the window (this view may be new) and Settings.
+    private func openRequestedSettings() {
+        guard updater.settingsRequested else { return }
+        updater.settingsRequested = false
+        showingSettings = true
     }
 }
 
@@ -231,6 +244,7 @@ struct StatusHeader: View {
 /// The header and the footer only show state.
 struct WindowToolbar: ToolbarContent {
     @ObservedObject var model: AppModel
+    @ObservedObject var updater: Updater
     @Binding var showingSettings: Bool
 
     var body: some ToolbarContent {
@@ -253,13 +267,19 @@ struct WindowToolbar: ToolbarContent {
                 Label(t("더 보기"), systemImage: "ellipsis.circle")
             }
             .help(t("더 보기"))
+            // A dot while a new version waits (Update.swift); Settings opens at 앱 업데이트 then.
             Button {
                 showingSettings = true
             } label: {
                 Label(t("설정"), systemImage: "gearshape")
+                    .overlay(alignment: .topTrailing) {
+                        if updater.pending != nil {
+                            Circle().fill(Color.accentColor).frame(width: 7, height: 7).offset(x: 2, y: -2)
+                        }
+                    }
             }
             .keyboardShortcut(",", modifiers: .command)
-            .help(t("설정"))
+            .help(updater.pending != nil ? t("설정 · 새 버전이 있어요") : t("설정"))
         }
     }
 }
