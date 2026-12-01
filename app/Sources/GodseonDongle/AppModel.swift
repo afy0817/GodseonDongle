@@ -48,6 +48,9 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(extraRoutesText, forKey: "ExtraRoutes"); syncHelper() }
     }
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @Published var launchInBackground: Bool {
+        didSet { Launch.setBackgroundEnabled(launchInBackground) }
+    }
 
     static let defaultDongle = "0bda:b812"
     /// The phone's host link on the VM's bridge (helper/godseon-dongled.m, GodseonDongle-VM's
@@ -81,6 +84,7 @@ final class AppModel: ObservableObject {
         dongleID = defaults.string(forKey: "DongleID") ?? ""
         country = defaults.string(forKey: "Country") ?? "KR"
         extraRoutesText = defaults.string(forKey: "ExtraRoutes") ?? ""
+        launchInBackground = Launch.isBackgroundEnabled(defaults: defaults)
         if let saved = DeviceStore.load() {
             deviceSettings = saved
         } else {
@@ -113,7 +117,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Set by the window: a closed window polls far less often.
-    var windowVisible = true {
+    var windowVisible = false {
         didSet { if windowVisible && !oldValue { nextPoll = .distantPast } }
     }
     private var nextPoll = Date.distantPast

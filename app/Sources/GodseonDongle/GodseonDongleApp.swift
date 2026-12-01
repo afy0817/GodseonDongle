@@ -9,6 +9,15 @@ struct GodseonDongleApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
+        // MenuBarExtra comes first so SwiftUI does not auto-open the main window before
+        // AppDelegate decides whether to start in the background.
+        MenuBarExtra {
+            MenuBarMenu(model: delegate.model, updater: delegate.updater)
+        } label: {
+            MenuBarIcon(model: delegate.model, delegate: delegate)
+        }
+        .menuBarExtraStyle(.menu)
+
         Window("GodseonDongle", id: "main") {
             MainView(model: delegate.model, updater: delegate.updater)
         }
@@ -20,14 +29,37 @@ struct GodseonDongleApp: App {
                 Button(t("GodseonDongle 정보")) { AppInfo.showAboutPanel() }
             }
         }
+    }
+}
 
-        // The menu bar keeps only an icon; everything else lives in the window.
-        MenuBarExtra {
-            MenuBarMenu(model: delegate.model, updater: delegate.updater)
-        } label: {
-            MenuBarIcon(model: delegate.model)
+enum Launch {
+    static let backgroundKey = "LaunchInBackground"
+
+    /// Whether the launch Apple Event came from loginwindow for a login item
+    /// (SMAppService.mainApp / System Settings > Login Items).
+    static func isLoginItemEvent(_ event: NSAppleEventDescriptor?) -> Bool {
+        guard let event, event.eventID == AEEventID(kAEOpenApplication) else { return false }
+        return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue
+            == OSType(keyAELaunchedAsLogInItem)
+    }
+
+    static func shouldStartInBackground(
+        event: NSAppleEventDescriptor?,
+        defaults: UserDefaults = .standard
+    ) -> Bool {
+        isBackgroundEnabled(defaults: defaults) && isLoginItemEvent(event)
+    }
+
+    static func isBackgroundEnabled(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: backgroundKey)
+    }
+
+    static func setBackgroundEnabled(_ on: Bool, defaults: UserDefaults = .standard) {
+        if on {
+            defaults.set(true, forKey: backgroundKey)
+        } else {
+            defaults.removeObject(forKey: backgroundKey)
         }
-        .menuBarExtraStyle(.menu)
     }
 }
 
@@ -36,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     let updater = Updater()
     private var quitReady = false
+    private var pendingOpenMainWindow = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Closing the window keeps the app (and the dongle connection) running from the menu bar icon.
@@ -45,6 +78,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSApp.setActivationPolicy(.accessory)
             }
         }
+        NotificationCenter.default.addObserver(forName: NSWindow.didBecomeMainNotification, object: nil, queue: .main) { note in
+            MainActor.assumeIsolated {
+                guard let window = note.object as? NSWindow, window.identifier?.rawValue.hasPrefix("main") == true else { return }
+                window.isRestorable = false
+            }
+        }
+        if Launch.shouldStartInBackground(event: NSAppleEventManager.shared().currentAppleEvent) {
+            NSApp.setActivationPolicy(.accessory)
+            for window in NSApp.windows where window.identifier?.rawValue.hasPrefix("main") == true {
+                window.close()
+            }
+        } else {
+            requestOpenMainWindow()
+        }
         updater.checkAtLaunch()
     }
 
@@ -53,7 +100,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opening the app again (Finder, Dock, Spotlight) while only the menu bar icon is left
     /// brings the window back.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag { NotificationCenter.default.post(name: .openMainWindow, object: nil) }
+        if !flag { requestOpenMainWindow() }
+        return true
+    }
+
+    func requestOpenMainWindow() {
+        pendingOpenMainWindow = true
+        NotificationCenter.default.post(name: .openMainWindow, object: nil)
+    }
+
+    func consumeOpenMainWindow() -> Bool {
+        guard pendingOpenMainWindow else { return false }
+        pendingOpenMainWindow = false
         return true
     }
 
@@ -95,14 +153,22 @@ extension AppInfo {
 /// when nothing else is on screen.
 struct MenuBarIcon: View {
     @ObservedObject var model: AppModel
+    let delegate: AppDelegate
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        icon.onReceive(NotificationCenter.default.publisher(for: .openMainWindow)) { _ in
-            NSApp.setActivationPolicy(.regular)
-            openWindow(id: "main")
-            NSApp.activate()
-        }
+        icon
+            .onAppear { openIfPending() }
+            .onReceive(NotificationCenter.default.publisher(for: .openMainWindow)) { _ in
+                openIfPending()
+            }
+    }
+
+    private func openIfPending() {
+        guard delegate.consumeOpenMainWindow() else { return }
+        NSApp.setActivationPolicy(.regular)
+        openWindow(id: "main")
+        NSApp.activate()
     }
 
     private var icon: Image {

@@ -130,6 +130,7 @@
 "동글이 느린 USB 모드(%@, 12Mbit/s)로 붙어 있어요. 동글을 뽑았다가 다시 꽂아 주세요." = "The dongle is connected in slow USB mode (%@, 12 Mbit/s). Unplug it and plug it back in.";
 "로그인 항목을 바꾸지 못했어요: %@" = "Couldn’t change the login item: %@";
 "로그인할 때 열기" = "Open at login";
+"로그인할 때 창을 열지 않고 상단바 아이콘으로만 시작해요. 앱을 직접 열면 평소처럼 창이 열려요." = "Starts as a menu bar icon without opening the window at login. Opening the app yourself still opens the window.";
 "리눅스 %@" = "Linux %@";
 "릴리스 노트" = "Release Notes";
 "맥 경로" = "Mac Routes";
@@ -152,6 +153,7 @@
 "받기는 앱 zip을 기본 브라우저로 받아요. 먼저 이 앱을 종료하고(동글과 폰을 macOS에 돌려줘요) zip을 풀어 GodseonDongle.app을 /Applications로 옮겨요. ad-hoc 서명에 공증이 없어서 처음 열 때 macOS가 막으면 시스템 설정 > 개인정보 보호 및 보안에서 ‘그래도 열기’를 눌러요. 도우미가 바뀐 버전이면 설정에 ‘도우미 업데이트’가 보여요(관리자 암호). 저장된 Wi-Fi에 붙을 때 키체인 허용을 한 번 더 물을 수 있어요." = "Download gets the app zip in your default browser. Quit this app first (it hands the dongle and the phone back to macOS), unzip the file and move GodseonDongle.app to /Applications. The app is ad-hoc signed and not notarized, so if macOS blocks it the first time, click “Open Anyway” in System Settings > Privacy & Security. If the new version changes the helper, Settings shows “Update Helper” (administrator password). macOS may ask once more before the app can use a saved Wi-Fi password from the keychain.";
 "받기는 앱 zip을 기본 브라우저로 받아요. 앱을 바꾸는 법은 설정의 ‘앱 업데이트’에 있어요." = "Download gets the app zip in your default browser. Settings > App Updates tells you how to replace the app.";
 "받는 중" = "getting one…";
+"백그라운드에서 시작" = "Start in the background";
 "버전" = "Version";
 "버전이 없는 빌드라 새 버전을 확인하지 않아요." = "This build has no version number, so it doesn’t check for a new one.";
 "보낼 대역이 없어요." = "No subnets to route.";

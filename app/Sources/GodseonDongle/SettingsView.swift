@@ -59,6 +59,11 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                         Toggle(t("로그인할 때 열기"), isOn: Binding(get: { model.launchAtLogin },
                                                             set: { model.setLaunchAtLogin($0) }))
+                        Toggle(t("백그라운드에서 시작"), isOn: $model.launchInBackground)
+                            .disabled(!model.launchAtLogin)
+                        Text(t("로그인할 때 창을 열지 않고 상단바 아이콘으로만 시작해요. 앱을 직접 열면 평소처럼 창이 열려요."))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     } header: {
                         Text(t("앱"))
                     }
