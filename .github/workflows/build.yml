@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: MIT
 #
 # Runs only when a v* tag is pushed (e.g. v0.3.0): checks the English strings and runs the unit
-# tests, then builds GodseonDongle.app and its root helper on a macOS runner (Xcode) and publishes
-# the zipped app as that tag's GitHub release. The VM image is the GodseonDongle-VM release pinned
-# in vm-assets.env, which build_app.sh downloads and checks. Since the app zip carries the image's
-# GPL binaries, the release also gets the image's corresponding source (vm_assets-sources.tar.gz,
-# the same file as in the GodseonDongle-VM release). The app is ad-hoc signed, as with a local
-# build. A release is never replaced: if the tag's release already exists (the tag was pushed
-# again or moved), publishing is skipped. The app's update check (app/Sources/GodseonDongle/
-# Update.swift) reads that release and its GodseonDongle-<version>.zip.
+# tests, then builds GodseonDongle.app and its root helper into a DMG on a macOS runner (Xcode)
+# and publishes that DMG as the tag's GitHub release. The VM image is the GodseonDongle-VM release
+# pinned in vm-assets.env, which build_app.sh downloads and checks. Since the app DMG carries the
+# image's GPL binaries, the release also gets the image's corresponding source
+# (vm_assets-sources.tar.gz, the same file as in the GodseonDongle-VM release). The app is ad-hoc
+# signed, as with a local build. A release is never replaced: if the tag's release already exists
+# (the tag was pushed again or moved), publishing is skipped. The app's update check
+# (app/Sources/GodseonDongle/Update.swift) reads that release and its GodseonDongle-<version>.dmg.
 name: build
 
 on:
@@ -36,17 +36,13 @@ jobs:
         run: python3 app/tools/check_strings.py
       - name: Run the unit tests
         run: swift test --package-path app
-      - name: Build the app
+      - name: Build the app and DMG
         run: |
           version=${GITHUB_REF_NAME#v}
           echo "VERSION=$version" >>"$GITHUB_ENV"
+          echo "DMG=dist/GodseonDongle-$version.dmg" >>"$GITHUB_ENV"
           # --release also fetches the VM image's source archive (262 MB) for the release
           GODSEON_VERSION=$version ./app/build_app.sh --release
-      - name: Zip the app
-        run: |
-          zip=dist/GodseonDongle-$VERSION.zip
-          ditto -c -k --keepParent dist/GodseonDongle.app "$zip"
-          echo "ZIP=$zip" >>"$GITHUB_ENV"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,5 +51,5 @@ jobs:
             echo "::notice::release $GITHUB_REF_NAME exists; releases are not replaced, skipping"
             exit 0
           fi
-          gh release create "$GITHUB_REF_NAME" "$ZIP" dist/vm_assets-sources.tar.gz \
+          gh release create "$GITHUB_REF_NAME" "$DMG" dist/vm_assets-sources.tar.gz \
             --title "GodseonDongle $VERSION" --generate-notes

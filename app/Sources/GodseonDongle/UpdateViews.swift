@@ -13,7 +13,7 @@ struct UpdateBanner: View {
                 Image(systemName: "arrow.down.circle.fill").foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(t("새 버전 GodseonDongle \(release.version)")).font(.callout.weight(.semibold))
-                    Text(t("받기는 앱 zip을 기본 브라우저로 받아요. 앱을 바꾸는 법은 설정의 ‘앱 업데이트’에 있어요."))
+                    Text(t("받기는 앱 DMG를 기본 브라우저로 받아요. 앱을 바꾸는 법은 설정의 ‘앱 업데이트’에 있어요."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -78,7 +78,7 @@ struct UpdateSection: View {
                     .disabled(!updater.canCheck || updater.check == .checking)
             }
             if line.release != nil {
-                Text(t("받기는 앱 zip을 기본 브라우저로 받아요. 먼저 이 앱을 종료하고(동글과 폰을 macOS에 돌려줘요) zip을 풀어 GodseonDongle.app을 /Applications로 옮겨요. ad-hoc 서명에 공증이 없어서 처음 열 때 macOS가 막으면 시스템 설정 > 개인정보 보호 및 보안에서 ‘그래도 열기’를 눌러요. 도우미가 바뀐 버전이면 설정에 ‘도우미 업데이트’가 보여요(관리자 암호). 저장된 Wi-Fi에 붙을 때 키체인 허용을 한 번 더 물을 수 있어요."))
+                Text(t("받기는 앱 DMG를 기본 브라우저로 받아요. 먼저 이 앱을 종료하고(동글과 폰을 macOS에 돌려줘요) DMG를 열어 GodseonDongle.app을 Applications로 끌어 놓아요. ad-hoc 서명에 공증이 없어서 처음 열 때 macOS가 막으면 시스템 설정 > 개인정보 보호 및 보안에서 ‘그래도 열기’를 눌러요. 도우미가 바뀐 버전이면 설정에 ‘도우미 업데이트’가 보여요(관리자 암호). 저장된 Wi-Fi에 붙을 때 키체인 허용을 한 번 더 물을 수 있어요."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

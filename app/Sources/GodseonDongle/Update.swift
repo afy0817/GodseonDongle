@@ -8,7 +8,7 @@ import Foundation
 /// launch (Settings > 앱 업데이트 > 켤 때 새 버전 확인, on by default) and on 지금 확인, and compares
 /// it with AppInfo.version. A newer release puts a dot on the toolbar's Settings button, an item in
 /// the menu bar menu, a notice under the window's content (found at launch only) and 받기 · 릴리스
-/// 노트 · 이 버전 건너뛰기 in Settings. 받기 opens the release's app zip in the default browser;
+/// 노트 · 이 버전 건너뛰기 in Settings. 받기 opens the release's app DMG in the default browser;
 /// replacing the app stays the user's (installing from the app would be stage 2).
 ///
 /// Everything in this enum is pure and tested (app/Tests): versions, GitHub's answer, what 받기
@@ -118,11 +118,11 @@ enum Update {
         return Release(version: String(withoutV(tag)), tag: tag, page: page, date: isDate ? published : nil, assets: assets)
     }
 
-    /// What 받기 opens: the app zip the workflow attaches (GodseonDongle-<version>.zip; the release's
+    /// What 받기 opens: the app DMG the workflow attaches (GodseonDongle-<version>.dmg; the release's
     /// other file is the VM image's source), else the release page. The app runs only on Apple
-    /// Silicon Macs, so one zip fits every Mac it runs on.
+    /// Silicon Macs, so one DMG fits every Mac it runs on.
     static func downloadURL(_ release: Release) -> URL {
-        release.assets.first { $0.name.hasPrefix("GodseonDongle-") && $0.name.hasSuffix(".zip") }?.url ?? release.page
+        release.assets.first { $0.name.hasPrefix("GodseonDongle-") && $0.name.hasSuffix(".dmg") }?.url ?? release.page
     }
 
     // MARK: State

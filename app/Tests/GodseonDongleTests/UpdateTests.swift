@@ -20,7 +20,7 @@ final class UpdateTests: XCTestCase {
             "draft": false,
             "prerelease": false,
             "published_at": "2026-11-27T01:47:47Z",
-            "assets": [asset("GodseonDongle-0.3.3.zip"), asset("vm_assets-sources.tar.gz")],
+            "assets": [asset("GodseonDongle-0.3.3.dmg"), asset("vm_assets-sources.tar.gz")],
         ]
     }
 
@@ -61,7 +61,7 @@ final class UpdateTests: XCTestCase {
         XCTAssertEqual(release.tag, "v0.3.3")
         XCTAssertEqual(release.page.absoluteString, "https://github.com/afy0817/GodseonDongle/releases/tag/v0.3.3")
         XCTAssertEqual(release.date, "2026-11-27")
-        XCTAssertEqual(release.assets.map(\.name), ["GodseonDongle-0.3.3.zip", "vm_assets-sources.tar.gz"])
+        XCTAssertEqual(release.assets.map(\.name), ["GodseonDongle-0.3.3.dmg", "vm_assets-sources.tar.gz"])
 
         XCTAssertNil(Update.release(json: nil))
         XCTAssertNil(Update.release(json: ["message": "API rate limit exceeded"]))
@@ -74,7 +74,7 @@ final class UpdateTests: XCTestCase {
         XCTAssertEqual(Update.release(json: changed("draft", nil))?.version, "0.3.3", "no draft field")
 
         var odd = changed("published_at", nil)
-        odd["assets"] = [["name": "x.zip", "browser_download_url": "https://evil.example/x.zip"], "?", ["name": 3]]
+        odd["assets"] = [["name": "x.dmg", "browser_download_url": "https://evil.example/x.dmg"], "?", ["name": 3]]
         let oddRelease = try XCTUnwrap(Update.release(json: odd))
         XCTAssertNil(oddRelease.date)
         XCTAssertEqual(oddRelease.assets, [], "only GitHub downloads")
@@ -122,9 +122,11 @@ final class UpdateTests: XCTestCase {
 
     func testDownload() {
         XCTAssertEqual(Update.downloadURL(release).absoluteString,
-                       "https://github.com/afy0817/GodseonDongle/releases/download/v0.3.3/GodseonDongle-0.3.3.zip")
+                       "https://github.com/afy0817/GodseonDongle/releases/download/v0.3.3/GodseonDongle-0.3.3.dmg")
+        let zipOnly = Update.release(json: changed("assets", [asset("GodseonDongle-0.3.3.zip"), asset("vm_assets-sources.tar.gz")]))!
+        XCTAssertEqual(Update.downloadURL(zipOnly), zipOnly.page, "only dmg is matched, not zip")
         let sourceOnly = Update.release(json: changed("assets", [asset("vm_assets-sources.tar.gz")]))!
-        XCTAssertEqual(Update.downloadURL(sourceOnly), sourceOnly.page, "no app zip: the release page")
+        XCTAssertEqual(Update.downloadURL(sourceOnly), sourceOnly.page, "no app DMG: the release page")
         let none = Update.release(json: changed("assets", []))!
         XCTAssertEqual(Update.downloadURL(none), none.page)
         for url in [Update.downloadURL(release), release.page] {

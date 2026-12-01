@@ -2,9 +2,10 @@
 # SPDX-FileCopyrightText: 2026 GodSeon
 # SPDX-License-Identifier: MIT
 #
-# Builds dist/GodseonDongle.app: the app, its VM image and its root helper, ad-hoc signed
-# with the virtualization entitlement only (no Apple developer account needed).
-#   ./app/build_app.sh [--install]     --install copies it to /Applications
+# Builds dist/GodseonDongle.app and dist/GodseonDongle-<version>.dmg: the app, its VM image and
+# its root helper, ad-hoc signed with the virtualization entitlement only (no Apple developer
+# account needed).
+#   ./app/build_app.sh [--install]     --install copies the app to /Applications
 #   ./app/build_app.sh --release       also fetches the VM image's corresponding source,
 #                                      dist/vm_assets-sources.tar.gz, for the GitHub release
 # The VM image is a GodseonDongle-VM release, pinned in vm-assets.env: vm_assets.zip is
@@ -78,7 +79,7 @@ if [ ! -f "$ASSETS/compliance/SOURCE.md" ]; then
     echo "warning: $ASSETS has no license notices (a ./build.sh --quick image); do not distribute this app" >&2
 fi
 if [ "${1:-}" = --release ]; then
-    # The app zip ships the GPL binaries of the VM image, so its release also carries their
+    # The app DMG ships the GPL binaries of the VM image, so its release also carries their
     # source: the same file as the GodseonDongle-VM release (vm_assets/compliance/SOURCE.md).
     fetch "$VM_SOURCES_URL" "$VM_SOURCES_SHA256" "$DIST/vm_assets-sources.tar.gz"
 fi
@@ -131,6 +132,16 @@ EOF
 codesign --force --sign - --timestamp=none --entitlements "$APP_DIR/GodseonDongle.entitlements" "$BUNDLE"
 codesign --verify --strict "$BUNDLE"
 echo "built $BUNDLE"
+
+DMG=$DIST/GodseonDongle-$VERSION.dmg
+STAGE=$DIST/dmg_stage
+rm -rf "$STAGE" "$DMG"
+mkdir -p "$STAGE"
+ditto "$BUNDLE" "$STAGE/GodseonDongle.app"
+ln -s /Applications "$STAGE/Applications"
+hdiutil create -volname "GodseonDongle" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+rm -rf "$STAGE"
+echo "built $DMG"
 
 if [ "${1:-}" = "--install" ]; then
     osascript -e 'tell application id "io.github.afy0817.GodseonDongle" to quit' >/dev/null 2>&1 || true

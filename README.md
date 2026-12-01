@@ -21,7 +21,7 @@ to the internet is one check for a new version on GitHub at launch, which can be
 - 리눅스 드라이버가 있는 USB Wi-Fi 동글. 넣어 둔 드라이버는 [GodseonDongle-VM의 drivers.conf](https://github.com/afy0817/GodseonDongle-VM/blob/main/drivers.conf)에 있어요(rtw88, rtw89, mt76, rtl8xxxu, rt2800usb, ath9k_htc 등). 실제로 시험한 동글은 RTL8812BU(`0bda:b812`)예요.
 - 폰 테더링을 쓰려면 USB 테더링에 RNDIS를 쓰는 안드로이드 폰(갤럭시 등)
 
-1. [최신 릴리스](https://github.com/afy0817/GodseonDongle/releases/latest)에서 `GodseonDongle-<버전>.zip`을 받아 풀고, `GodseonDongle.app`을 `/Applications`로 옮겨요.
+1. [최신 릴리스](https://github.com/afy0817/GodseonDongle/releases/latest)에서 `GodseonDongle-<버전>.dmg`를 받아 열고, `GodseonDongle.app`을 `Applications`로 끌어 놓아요.
 2. ad-hoc 서명에 공증이 없어서 처음 열 때 macOS가 막아요. 시스템 설정 > 개인정보 보호 및 보안에서 **그래도 열기**를 누르거나(macOS 14는 Finder에서 오른쪽 클릭 → **열기**도 돼요) 아래 명령을 실행해요.
 
    ```bash
@@ -43,7 +43,7 @@ to the internet is one check for a new version on GitHub at launch, which can be
 - 비밀번호 칸의 눈 버튼을 누르면 친 글자가 보이고 입력기도 바꿀 수 있어요. 저장된 비밀번호는 Touch ID나 맥 암호로 확인한 뒤 볼 수 있어요.
 - 설정의 **언어**에서 시스템 설정 따름, 한국어, English를 고를 수 있어요. 바로 바뀌어요.
 - **앱 업데이트:** 앱을 켤 때 GitHub에서 새 버전을 확인해요. 새 버전이 있으면 창 아래에 알림이 뜨고, 툴바의 설정 버튼에 점이, 상단바 메뉴에 **새 버전 받기…**가 생겨요.
-  - **받기**를 누르면 브라우저로 앱 zip을 받아요. 앱을 종료한 뒤 zip을 풀어 `/Applications`의 앱을 바꾸고, 처음 열 때는 위 설치의 2번처럼 열어요.
+  - **받기**를 누르면 브라우저로 앱 DMG를 받아요. 앱을 종료한 뒤 DMG를 열어 `GodseonDongle.app`을 `Applications`로 끌어 놓아 바꾸고, 처음 열 때는 위 설치의 2번처럼 열어요.
   - 바꾼 뒤 설정에 **도우미 업데이트**가 보이면 눌러요(관리자 암호).
   - 설정의 **앱 업데이트**에서 지금 확인, 이 버전 건너뛰기, 켤 때 확인 끄기를 할 수 있어요.
 
@@ -113,7 +113,7 @@ macOS 14 이상과 Xcode(SwiftUI 매크로 때문)가 필요해요. VM 이미지
 ./app/build_app.sh --install
 ```
 
-결과물은 `dist/GodseonDongle.app`(약 59MB)이고, `--install`을 붙이면 `/Applications`에 복사해요.
+결과물은 `dist/GodseonDongle.app`(약 59MB)과 `dist/GodseonDongle-<버전>.dmg`이고, `--install`을 붙이면 `/Applications`에 복사해요.
 
 단위 테스트(지금은 업데이트 확인의 버전 비교, GitHub 응답 해석, 받을 파일, 알림 조건, 설정 문구, 설정 저장)는 이렇게 돌려요.
 
@@ -131,7 +131,7 @@ VM_ASSETS_DIR=../GodseonDongle-VM/dist/vm_assets ./app/build_app.sh
 
 ### 릴리스
 
-GitHub Actions([.github/workflows/build.yml](.github/workflows/build.yml))는 `v`로 시작하는 태그를 올릴 때만 돌아요. main에 push하거나 풀 리퀘스트를 열 때는 돌지 않아요. 태그를 올리면 맥 러너에서 영어 문자열과 단위 테스트를 확인하고 앱을 빌드한 뒤, 그 태그의 Release에 앱 zip과 앱에 든 VM 이미지의 대응 소스 `vm_assets-sources.tar.gz`를 올려요(`./app/build_app.sh --release`가 받아 와요). 같은 태그를 다시 올리거나 옮기면 이미 있는 Release는 그대로 두고, 올리는 단계만 건너뛰어요.
+GitHub Actions([.github/workflows/build.yml](.github/workflows/build.yml))는 `v`로 시작하는 태그를 올릴 때만 돌아요. main에 push하거나 풀 리퀘스트를 열 때는 돌지 않아요. 태그를 올리면 맥 러너에서 영어 문자열과 단위 테스트를 확인하고 앱과 DMG를 빌드한 뒤, 그 태그의 Release에 `GodseonDongle-<버전>.dmg`와 앱에 든 VM 이미지의 대응 소스 `vm_assets-sources.tar.gz`를 올려요(`./app/build_app.sh --release`가 받아 와요). 같은 태그를 다시 올리거나 옮기면 이미 있는 Release는 그대로 두고, 올리는 단계만 건너뛰어요.
 
 ```bash
 git tag -a v0.3.0 -m "GodseonDongle 0.3.0"
@@ -199,4 +199,4 @@ git push origin v0.3.0
 
 - VM 이미지 빌더와 게스트 스크립트는 GPL-2.0-or-later예요. Afcoo의 [ThruRNDIS_VM_Assets](https://github.com/Afcoo/ThruRNDIS_VM_Assets)에서 시작했어요.
 - 이미지 안의 리눅스 커널, BusyBox, Alpine 패키지, Wi-Fi 펌웨어는 각자의 라이선스(GPL, LGPL, BSD, MIT, 펌웨어 제조사의 재배포 조건 등)를 따라요. 구성요소 목록과 라이선스 원문은 앱 번들의 `vm_assets/compliance/`(`THIRD_PARTY_NOTICES.md`, `licenses/`, `SOURCE.md`)에 있어요.
-- v0.3.0부터 릴리스마다 앱 zip과 함께 이 구성요소들의 대응 소스 `vm_assets-sources.tar.gz`가 붙어요.
+- v0.3.0부터 릴리스마다 앱 배포 파일과 함께 이 구성요소들의 대응 소스 `vm_assets-sources.tar.gz`가 붙어요.
