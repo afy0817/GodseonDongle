@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: MIT
 #
 # Builds dist/GodseonDongle.app and dist/GodseonDongle-<version>.dmg: the app, its VM image and
-# its root helper, ad-hoc signed with the virtualization entitlement only (no Apple developer
-# account needed).
+# its root helper, signed with MACOS_SIGNING_IDENTITY / APPLE_SIGNING_IDENTITY (or ad-hoc `-`
+# when unset) and carrying only the virtualization entitlement (no Apple developer account needed).
 #   ./app/build_app.sh [--install]     --install copies the app to /Applications
 #   ./app/build_app.sh --release       also fetches the VM image's corresponding source,
 #                                      dist/vm_assets-sources.tar.gz, for the GitHub release
@@ -129,7 +129,9 @@ cat >"$BUNDLE/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-codesign --force --sign - --timestamp=none --entitlements "$APP_DIR/GodseonDongle.entitlements" "$BUNDLE"
+SIGNING_IDENTITY=${MACOS_SIGNING_IDENTITY:-${APPLE_SIGNING_IDENTITY:--}}
+codesign --force --sign "$SIGNING_IDENTITY" --timestamp=none --entitlements "$APP_DIR/GodseonDongle.entitlements" "$BUNDLE"
+codesign -dv -r - "$BUNDLE" 2>&1
 codesign --verify --strict "$BUNDLE"
 echo "built $BUNDLE"
 

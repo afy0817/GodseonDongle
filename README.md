@@ -22,13 +22,13 @@ to the internet is one check for a new version on GitHub at launch, which can be
 - 폰 테더링을 쓰려면 USB 테더링에 RNDIS를 쓰는 안드로이드 폰(갤럭시 등)
 
 1. [최신 릴리스](https://github.com/afy0817/GodseonDongle/releases/latest)에서 `GodseonDongle-<버전>.dmg`를 받아 열고, `GodseonDongle.app`을 `Applications`로 끌어 놓아요.
-2. ad-hoc 서명에 공증이 없어서 처음 열 때 macOS가 막아요. 시스템 설정 > 개인정보 보호 및 보안에서 **그래도 열기**를 누르거나(macOS 14는 Finder에서 오른쪽 클릭 → **열기**도 돼요) 아래 명령을 실행해요.
+2. Apple 공증이 없는 자체 서명 앱이라 처음 열 때 macOS가 막아요. 시스템 설정 > 개인정보 보호 및 보안에서 **그래도 열기**를 누르거나(macOS 14는 Finder에서 오른쪽 클릭 → **열기**도 돼요) 아래 명령을 실행해요.
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/GodseonDongle.app
    ```
 
-새로 받거나 빌드한 앱은 ad-hoc 서명이 바뀌어서, 처음 저장된 Wi-Fi에 붙을 때 macOS가 키체인의 비밀번호를 이 앱에 줘도 되는지 한 번 물어요. **항상 허용**을 누르면 돼요.
+v0.3.7부터 GitHub 릴리스 앱은 고정 자체 서명 인증서로 서명해서, 업데이트해도 macOS 로컬 네트워크 권한과 저장된 Wi-Fi 키체인 허용이 유지돼요. v0.3.6 이하(ad-hoc 서명)에서 처음 올라오거나 로컬에서 직접 ad-hoc 빌드한 앱은 서명이 바뀌어서 처음 저장된 Wi-Fi에 붙을 때 키체인 허용을 한 번 물어요. **항상 허용**을 누르면 돼요.
 
 ## 처음 실행
 
@@ -82,7 +82,7 @@ godseon-dongled  (root 도우미, launchd)
   - VM은 맥이 보낸 주소로 길을 나눠요. 브리지 주소에서 온 건 동글(`wlan0`)로, `10.94.8.2`에서 온 건 폰(`usb0`)으로 보내요.
   - 이 서비스는 임시 항목이라 도우미가 죽어도 macOS가 바로 지워요. 폰을 뽑거나 앱을 끄면 도우미가 1~2초 안에 거둬요.
   - Pixel 6 이후처럼 USB 테더링에 NCM을 쓰는 폰은 macOS가 직접 써서 이 앱이 필요 없어요. 갤럭시 등 RNDIS를 쓰는 폰을 위한 기능이에요.
-- **VM:** 앱이 직접 띄워요. 이미지는 [GodseonDongle-VM](https://github.com/afy0817/GodseonDongle-VM)의 릴리스예요. 앱 서명에는 `com.apple.security.virtualization` 하나만 있으면 되고, ad-hoc 서명으로 충분해요.
+- **VM:** 앱이 직접 띄워요. 이미지는 [GodseonDongle-VM](https://github.com/afy0817/GodseonDongle-VM)의 릴리스예요. 앱 서명에는 `com.apple.security.virtualization` 하나만 있으면 되고, Apple 개발자 계정 없이 자체 서명(또는 로컬 ad-hoc 서명)으로 동작해요.
 - **Wi-Fi:** 비밀번호는 맥 키체인에 저장해요. VM에는 맥에서 계산한 PSK만 넘어가요.
 - **맥 경로:** 연결한 Wi-Fi의 대역과 네트워크별 추가 경로를 VM으로 보내요.
   - 맥의 다른 네트워크(내장 Wi-Fi 등)와 겹치는 대역은 빼요.
@@ -113,7 +113,7 @@ macOS 14 이상과 Xcode(SwiftUI 매크로 때문)가 필요해요. VM 이미지
 ./app/build_app.sh --install
 ```
 
-결과물은 `dist/GodseonDongle.app`(약 59MB)과 `dist/GodseonDongle-<버전>.dmg`이고, `--install`을 붙이면 `/Applications`에 복사해요.
+결과물은 `dist/GodseonDongle.app`(약 59MB)과 `dist/GodseonDongle-<버전>.dmg`이고, `--install`을 붙이면 `/Applications`에 복사해요. 로컬 빌드는 기본으로 ad-hoc(`-`) 서명을 쓰고, `MACOS_SIGNING_IDENTITY`(또는 `APPLE_SIGNING_IDENTITY`) 환경변수로 코드 서명 인증서를 지정할 수 있어요.
 
 단위 테스트(지금은 업데이트 확인의 버전 비교, GitHub 응답 해석, 받을 파일, 알림 조건, 설정 문구, 설정 저장)는 이렇게 돌려요.
 
@@ -131,7 +131,7 @@ VM_ASSETS_DIR=../GodseonDongle-VM/dist/vm_assets ./app/build_app.sh
 
 ### 릴리스
 
-GitHub Actions([.github/workflows/build.yml](.github/workflows/build.yml))는 `v`로 시작하는 태그를 올릴 때만 돌아요. main에 push하거나 풀 리퀘스트를 열 때는 돌지 않아요. 태그를 올리면 맥 러너에서 영어 문자열과 단위 테스트를 확인하고 앱과 DMG를 빌드한 뒤, 그 태그의 Release에 `GodseonDongle-<버전>.dmg`와 앱에 든 VM 이미지의 대응 소스 `vm_assets-sources.tar.gz`를 올려요(`./app/build_app.sh --release`가 받아 와요). 같은 태그를 다시 올리거나 옮기면 이미 있는 Release는 그대로 두고, 올리는 단계만 건너뛰어요.
+GitHub Actions([.github/workflows/build.yml](.github/workflows/build.yml))는 `v`로 시작하는 태그를 올릴 때만 돌아요. main에 push하거나 풀 리퀘스트를 열 때는 돌지 않아요. 태그를 올리면 맥 러너에서 영어 문자열과 단위 테스트를 확인하고 앱과 DMG를 빌드(저장소에 macOS 코드 서명 Secrets가 설정돼 있으면 임시 키체인에 불러와 고정 자체 서명, 없으면 ad-hoc 폴백)한 뒤, 그 태그의 Release에 `GodseonDongle-<버전>.dmg`와 앱에 든 VM 이미지의 대응 소스 `vm_assets-sources.tar.gz`를 올려요(`./app/build_app.sh --release`가 받아 와요). 같은 태그를 다시 올리거나 옮기면 이미 있는 Release는 그대로 두고, 올리는 단계만 건너뛰어요.
 
 ```bash
 git tag -a v0.3.0 -m "GodseonDongle 0.3.0"
